@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convert Bank CSV to Xero .OFX Offline — Exact Cents &amp; Deduplication — LedgerPort</title>
+  <meta name="description" content="Clean messy bank CSV exports (Bank of America preambles, Wells Fargo headerless CSVs, Amex flipped signs) into validated .OFX files for Xero 100% locally." />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./index.html" style="text-decoration:none; color:inherit;">
+        <span class="brand-mark">LP</span>
+        <div>
+          <div class="brand-name">LedgerPort</div>
+          <div class="brand-sub">Xero (.OFX) &rarr; Validated .QBO / .OFX</div>
+        </div>
+      </a>
+      <div class="pill-offline"><span class="dot"></span> 100% Local &middot; Windows &amp; Mac</div>
+    </div>
+  </header>
+
+  <main class="wrap" style="max-width:860px; padding-top:32px; padding-bottom:48px;">
+    <article class="card" style="padding:28px 32px; line-height:1.7;">
+      <div class="eyebrow">OFFLINE BROWSER CONVERTER &middot; INTU.BID N/A (Standard OFX 1.02)</div>
+      <h1 style="margin-top:8px;">Convert Bank CSV to Xero .OFX Offline — Exact Cents &amp; Deduplication</h1>
+      <p class="lead" style="margin:12px 0 20px;">Clean messy bank CSV exports (Bank of America preambles, Wells Fargo headerless CSVs, Amex flipped signs) into validated .OFX files for Xero 100% locally.</p>
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:24px;">
+        <a class="btn btn-primary" style="text-decoration:none;" href="./index.html?sample=bofa_checking#converter">Open Free Offline Converter &amp; Precheck &rarr;</a>
+        <a class="btn btn-accent" style="text-decoration:none;" href="./index.html#pro-license">Unlimited License — $19.99 One-Time</a>
+      </div>
+
+      <h2>Why Xero (.OFX) Conversions Break With Generic Converters</h2>
+      <p>Xero imports OFX 1.02 cleanly and uses FITID to skip duplicate transactions automatically. LedgerPort strips bank preamble rows, normalizes signs, and computes deterministic SHA-256 FITIDs locally in your browser.</p>
+
+      <h2 style="margin-top:22px;">Technical Specification Handled by LedgerPort</h2>
+      <ul>
+        <li><strong>Institution Code:</strong> <code>N/A (Standard OFX 1.02)</code></li>
+        <li><strong>OFX 1.02 Container:</strong> <code>Standard OFX 1.02 BANKMSGSRSV1 &amp; CREDITCARDMSGSRSV1</code></li>
+        <li><strong>Supported CSV Layout:</strong> <code>All 9 auto-detected bank templates + Manual Column Mapper (USD/CAD/GBP/AUD/EUR)</code></li>
+        <li><strong>Timestamp &amp; Line Ending Integrity:</strong> 14-digit noon timestamps (<code>YYYYMMDD120000</code>) + strict Windows <code>CRLF</code></li>
+        <li><strong>Zero-Duplication Guarantee:</strong> Deterministic &le;32-char SHA-256 or native <code>&lt;FITID&gt;</code></li>
+      </ul>
+
+      <h2 style="margin-top:22px;">100% Local on Windows &amp; Mac — No Subscription</h2>
+      <p class="muted">Disconnect Wi-Fi and test it: LedgerPort converts your CSV directly inside your browser (Windows, Mac, Linux, Chromebook) with zero bytes uploaded. Test with the free 10-row trial first; unlock unlimited annual statements forever with a one-time $19.99 license key.</p>
+    </article>
+  </main>
+
+  <footer class="footer wrap">
+    <div>
+      <a href="./index.html" style="color:var(--muted);">LedgerPort Home</a> &middot;
+      <a href="./support.html" style="color:var(--muted);">Support &amp; FAQ</a> &middot;
+      <a href="./privacy.html" style="color:var(--muted);">Privacy Policy</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LedgerPort — Offline Bank CSV to OFX &amp; QBO Statement Converter for Mac</title>
-  <meta name="description" content="Convert bank &amp; credit card CSV statements to validated OFX 1.02 &amp; QBO Web Connect files 100% locally. 9 auto-detected templates plus Manual Column Mapper for any CSV worldwide. Zero cloud uploads." />
+  <title>LedgerPort — Offline Bank CSV to OFX &amp; QBO Statement Converter (Windows &amp; Mac)</title>
+  <meta name="description" content="Convert bank &amp; credit card CSV statements to validated OFX 1.02 &amp; QBO Web Connect files 100% locally in your browser on Windows &amp; Mac. 9 auto-detected templates + Manual Column Mapper. $19.99 one-time license." />
   <link rel="icon" type="image/png" href="./favicon.png" />
   <meta property="og:title" content="LedgerPort — Offline Bank CSV to .OFX &amp; .QBO Statement Converter" />
   <meta property="og:description" content="Convert bank CSVs to .OFX &amp; .QBO without uploading private bank statements. 9 built-in templates + Manual Column Mapper. $19.99 one-time Mac app." />
@@ -33,7 +33,7 @@
         <span class="brand-mark">LP</span>
         <div>
           <div class="brand-name">LedgerPort</div>
-          <div class="brand-sub">Offline Bank CSV &rarr; OFX / QBO for Mac</div>
+          <div class="brand-sub">Offline Bank CSV &rarr; OFX / QBO (Windows &amp; Mac)</div>
         </div>
       </a>
       <div style="display:flex; align-items:center; gap:14px; flex-wrap:nowrap;">
@@ -64,7 +64,7 @@
         <span>&middot;</span>
         <span>Cloud Converters: <s>$15–$20/mo + Cloud Upload</s></span>
         <span>&middot;</span>
-        <span class="anchor-win">LedgerPort for Mac: <strong>$19.99 One-Time Lifetime</strong></span>
+        <span class="anchor-win">LedgerPort Lifetime License: <strong>$19.99 Once (Windows &amp; Mac)</strong></span>
       </div>
     </section>
 
@@ -223,52 +223,71 @@
             <span class="export-note muted" id="exportNote">Test importing into QuickBooks first before paying a dime.</span>
           </div>
           <div class="export-right hidden" id="upgradeBox">
-            <a href="#mac-app" class="btn btn-accent" id="upgradeMacBtn">Unlock Unlimited Rows — Mac App $19.99 Once &rarr;</a>
+            <a href="#pro-license" class="btn btn-accent" id="upgradeMacBtn">Unlock Unlimited Rows — $19.99 Once &rarr;</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Mac App Section -->
-    <section class="card mac-cta" id="mac-app">
+    <!-- Cross-Platform Lifetime License Section (Windows + Mac + Linux Browser Pro) -->
+    <section class="card mac-cta" id="pro-license">
       <div class="mac-left">
-        <div class="eyebrow">NATIVE MACOS APP (APPLE SILICON &amp; INTEL)</div>
+        <div class="eyebrow">WORKS ON WINDOWS, MAC &amp; LINUX &middot; NO INSTALL REQUIRED</div>
         <h2>Need Unlimited Transactions &amp; Full-Year Tax Statements?</h2>
         <p class="muted">
-          The native Mac App converts unlimited rows in milliseconds with strict macOS Sandbox privacy.
-          <strong>One-time $19.99 lifetime purchase via Mac App Store.</strong> No accounts, no cloud uploads, no subscriptions, ever.
+          Unlock unlimited rows directly inside this offline browser app on <strong>Windows, Mac, Linux, or Chromebook</strong> — no installer, no security warnings, no accounts, and zero cloud statement uploads.
+          <strong>One-time $19.99 lifetime license key.</strong>
         </p>
         <ul class="check-list">
-          <li><strong>Precheck before you buy:</strong> Free unlimited precheck &amp; 10-row trial inside the Mac app.</li>
-          <li><strong>Fixes QuickBooks OL-222 &amp; OL-221:</strong> Automatic <code>&amp;amp;</code> SGML escaping, Windows <code>CRLF</code>, and valid <code>INTU.BID</code>.</li>
-          <li><strong>Zero duplicate imports:</strong> Deterministic SHA-256 <code>FITID</code> hashes prevent duplicate entries on overlapping dates.</li>
-          <li><strong>Exact integer-cent math:</strong> Zero floating-point penny drift across 10,000+ row annual exports.</li>
+          <li><strong>Precheck before you buy:</strong> Free unlimited precheck &amp; 10-row trial export right above.</li>
+          <li><strong>9 Auto-Detected Templates + Manual Mapper:</strong> Chase, BofA, Wells Fargo, Capital One, Amex, PayPal, Stripe, plus any regional CSV worldwide.</li>
+          <li><strong>Fixes QuickBooks OL-222 &amp; OL-221:</strong> SGML escaping, Windows <code>CRLF</code>, 14-digit noon timestamps, and explicit Checking vs Credit Card routing.</li>
+          <li><strong>Zero duplicate imports &amp; exact cents:</strong> Deterministic SHA-256 <code>FITID</code>s + exact integer-cent arithmetic across 10,000+ row annual exports.</li>
         </ul>
+
+        <!-- License Key Activation Bar -->
+        <div style="margin-top:16px; padding:14px 16px; background:#f8fafc; border:1px solid var(--border); border-radius:10px;">
+          <div style="font-size:13px; font-weight:700; margin-bottom:8px;">Already have a Lifetime License Key?</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="licenseKeyInput" placeholder="Enter key (e.g. LP-XXXX-XXXX-XXXX)" style="flex:1; min-width:220px; padding:8px 12px; border:1px solid #cbd5e1; border-radius:8px; font-family:ui-monospace,monospace; font-size:13px;" />
+            <button class="btn btn-primary" id="activateKeyBtn" type="button">Activate Key</button>
+          </div>
+          <div class="muted hidden" id="licenseStatusMsg" style="margin-top:8px; font-size:12.5px;"></div>
+        </div>
       </div>
       <div class="mac-right">
         <div class="price-card">
-          <div class="pc-tag">Mac App Store Launch</div>
+          <div class="pc-tag" id="licenseBadgeTag">Lifetime Web Pro · Windows &amp; Mac</div>
           <div class="pc-price tabular">$19.99</div>
-          <div class="pc-term">One-Time Purchase &middot; Lifetime License</div>
-          <div class="pc-note">Handled securely by Apple. Data Not Collected.</div>
-          <button class="btn btn-primary" style="width:100%; margin-top:14px;" id="notifyBtn">Check Mac App Store Release Status</button>
+          <div class="pc-term">One-Time Purchase &middot; Never Expires</div>
+          <div class="pc-note">Instant License Key · 100% Local Processing · Zero Bank Uploads.</div>
+          <button class="btn btn-primary" style="width:100%; margin-top:14px;" id="buyLicenseBtn" type="button">Buy Lifetime License — $19.99 Once</button>
           <div class="notify-msg hidden" id="notifyMsg"></div>
         </div>
       </div>
     </section>
 
-    <!-- Dedicated Bank Guides (SEO Internal Links) -->
+    <!-- Dedicated Bank & Error-Fix Guides (16 High-Intent SEO Internal Links) -->
     <section class="card" id="banks" style="padding:20px 22px; margin-bottom:22px;">
-      <div class="eyebrow">VERIFIED BANK &amp; PROCESSOR GUIDES</div>
-      <h2 style="margin:6px 0 12px; font-size:20px;">Dedicated Conversion Guides by Institution</h2>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
-        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./chase-csv-to-qbo.html"><strong>Chase</strong> &rarr; QBO / OFX Guide</a>
-        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./bofa-csv-to-qbo.html"><strong>Bank of America</strong> &rarr; QBO Guide</a>
-        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./wells-fargo-csv-to-qbo.html"><strong>Wells Fargo</strong> (Headerless) Guide</a>
-        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./amex-csv-to-qbo.html"><strong>American Express</strong> Sign-Flip Guide</a>
-        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./capital-one-csv-to-qbo.html"><strong>Capital One</strong> Debit/Credit Guide</a>
-        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./paypal-csv-to-qbo.html"><strong>PayPal Activity</strong> Net/Gross Guide</a>
-        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./stripe-csv-to-qbo.html"><strong>Stripe Balance</strong> UTC/ID Guide</a>
+      <div class="eyebrow">16 VERIFIED BANK, ERROR-FIX &amp; SOFTWARE GUIDES</div>
+      <h2 style="margin:6px 0 12px; font-size:20px;">Dedicated Conversion &amp; Troubleshooting Guides</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(215px, 1fr)); gap:10px;">
+        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./chase-csv-to-qbo.html"><strong>Chase</strong> &rarr; QBO / OFX</a>
+        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./bofa-csv-to-qbo.html"><strong>Bank of America</strong> &rarr; QBO</a>
+        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./wells-fargo-csv-to-qbo.html"><strong>Wells Fargo</strong> (Headerless)</a>
+        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./amex-csv-to-qbo.html"><strong>American Express</strong> Sign-Flip</a>
+        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./capital-one-csv-to-qbo.html"><strong>Capital One</strong> Debit/Credit</a>
+        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./paypal-csv-to-qbo.html"><strong>PayPal Activity</strong> Net/Gross</a>
+        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./stripe-csv-to-qbo.html"><strong>Stripe Balance</strong> UTC/ID</a>
+        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./quickbooks-error-ol-222-fix.html"><strong>Fix Error OL-222</strong> Guide</a>
+        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./quickbooks-error-ol-221-fix.html"><strong>Fix Error OL-221</strong> Guide</a>
+        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./propersoft-alternative.html"><strong>ProperSoft Alternative</strong> ($19.99)</a>
+        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./discover-csv-to-qbo.html"><strong>Discover Card</strong> &rarr; QBO</a>
+        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./citi-csv-to-qbo.html"><strong>Citibank (Citi)</strong> &rarr; QBO</a>
+        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./td-bank-csv-to-qbo.html"><strong>TD Bank (US/CA)</strong> &rarr; QBO</a>
+        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./rbc-csv-to-qbo.html"><strong>RBC Canada</strong> (CAD/USD)</a>
+        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./quicken-csv-to-ofx.html"><strong>Quicken .OFX</strong> Converter</a>
+        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./xero-csv-to-ofx.html"><strong>Xero .OFX</strong> Converter</a>
       </div>
     </section>
 

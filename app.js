@@ -3,6 +3,23 @@ import { precheckAndNormalize, formatCents } from './core/bankProfiles.js';
 import { generateQBO, validateQBO, sanitizeOfxText } from './core/qboGenerator.js';
 
 const FREE_TRIAL_LIMIT = 10;
+const LICENSE_STORAGE_KEY = 'ledgerport_license_v1';
+// Populated once Creem.io Checkout + Cloudflare Worker license API are live:
+const CREEM_CHECKOUT_URL = '';
+const LICENSE_API_URL = '';
+
+function loadSavedLicense() {
+  try {
+    const raw = localStorage.getItem(LICENSE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.valid && parsed.maskedKey ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+let activeLicense = loadSavedLicense();
 
 const SAMPLES = {
   chase_credit: `Transaction Date,Post Date,Description,Category,Type,Amount,Memo
@@ -174,13 +191,16 @@ function runPipeline() {
   el('kpiDebits').textContent = moneyDisplay(pre.summary.totalDebitsCents, pre.currency);
   el('kpiNet').textContent = moneyDisplay(pre.summary.netCents, pre.currency);
 
+  const isUnlocked = Boolean(activeLicense && activeLicense.valid);
+  const maxRows = isUnlocked ? 0 : FREE_TRIAL_LIMIT;
+
   const format = el('formatSelect').value;
   const acct = el('acctLast4Input').value.trim() || '1234';
   const gen = generateQBO(pre, {
     format,
     accountId: acct,
     accountType: resolvedAccountType,
-    maxRows: FREE_TRIAL_LIMIT
+    maxRows
   });
   const trialNet = pre.transactions.slice(0, gen.exportedCount).reduce((acc, t) => acc + t.amountCents, 0);
   const val = validateQBO(gen.content, {
@@ -213,17 +233,19 @@ function runPipeline() {
     : `Showing all ${pre.transactions.length} verified transactions.`;
 
   const ext = format.toUpperCase();
-  const exportCount = Math.min(pre.transactions.length, FREE_TRIAL_LIMIT);
-  el('exportTrialBtn').textContent = pre.transactions.length > FREE_TRIAL_LIMIT
+  const exportCount = isUnlocked ? pre.transactions.length : Math.min(pre.transactions.length, FREE_TRIAL_LIMIT);
+  el('exportTrialBtn').textContent = (!isUnlocked && pre.transactions.length > FREE_TRIAL_LIMIT)
     ? `Download Free ${exportCount}-Row Trial (.${ext})`
-    : `Download All ${exportCount} Rows Free (.${ext})`;
+    : `Download All ${exportCount} Rows (.${ext})`;
 
-  if (pre.transactions.length > FREE_TRIAL_LIMIT) {
+  if (!isUnlocked && pre.transactions.length > FREE_TRIAL_LIMIT) {
     el('upgradeBox').classList.remove('hidden');
-    el('exportNote').textContent = `Your file has ${pre.transactions.length} rows. Free web trial exports first ${FREE_TRIAL_LIMIT} rows so you can verify import first.`;
+    el('exportNote').textContent = `Your file has ${pre.transactions.length} rows. Free trial exports first ${FREE_TRIAL_LIMIT} rows so you can verify import first.`;
   } else {
     el('upgradeBox').classList.add('hidden');
-    el('exportNote').textContent = '100% local download — test directly in your desktop or cloud accounting software.';
+    el('exportNote').textContent = isUnlocked
+      ? `Lifetime License Active (${activeLicense.maskedKey}) — Unlimited rows unlocked 100% locally.`
+      : '100% local download — test directly in your desktop or cloud accounting software.';
   }
 }
 
@@ -321,29 +343,87 @@ el('exportTrialBtn').addEventListener('click', () => {
   const format = el('formatSelect').value;
   const acct = el('acctLast4Input').value.trim() || '1234';
   const resolvedAccountType = state.accountTypeOverride || state.precheck.profile.accountType || 'CHECKING';
+  const isUnlocked = Boolean(activeLicense && activeLicense.valid);
   const gen = generateQBO(state.precheck, {
     format,
     accountId: acct,
     accountType: resolvedAccountType,
-    maxRows: FREE_TRIAL_LIMIT
+    maxRows: isUnlocked ? 0 : FREE_TRIAL_LIMIT
   });
   const blob = new Blob([gen.content], { type: 'application/octet-stream' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   const base = state.fileName.replace(/\.csv$/i, '');
   a.href = url;
-  a.download = `${base}_trial.${format}`;
+  a.download = `${base}${gen.truncated ? '_trial10' : '_converted'}.${format}`;
   document.body.appendChild(a);
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
 });
 
-el('notifyBtn').addEventListener('click', () => {
-  const msg = el('notifyMsg');
-  msg.textContent = 'LedgerPort v1.0 for macOS is currently in Mac App Store review. Use the free 10-row local browser precheck above anytime and bookmark this page for the App Store release link.';
-  msg.classList.remove('hidden');
-});
+function refreshLicenseUI() {
+  const statusEl = el('licenseStatusMsg');
+  const tagEl = el('licenseBadgeTag');
+  if (activeLicense && activeLicense.valid) {
+    if (tagEl) tagEl.textContent = `Lifetime Unlocked (${activeLicense.maskedKey})`;
+    if (statusEl) {
+      statusEl.textContent = `Active License (${activeLicense.maskedKey}) — Unlimited conversions unlocked locally on this browser.`;
+      statusEl.classList.remove('hidden');
+    }
+  }
+}
+
+if (el('buyLicenseBtn')) {
+  el('buyLicenseBtn').addEventListener('click', () => {
+    if (CREEM_CHECKOUT_URL) {
+      window.open(CREEM_CHECKOUT_URL, '_blank', 'noopener');
+    } else {
+      const msg = el('notifyMsg');
+      msg.textContent = 'Checkout activation is finalizing now. Use the free 10-row offline converter above to verify your bank CSVs today!';
+      msg.classList.remove('hidden');
+    }
+  });
+}
+
+if (el('activateKeyBtn')) {
+  el('activateKeyBtn').addEventListener('click', async () => {
+    const key = (el('licenseKeyInput')?.value || '').trim();
+    const statusEl = el('licenseStatusMsg');
+    if (key.length < 8) {
+      statusEl.textContent = 'Please enter a valid Lifetime License Key.';
+      statusEl.classList.remove('hidden');
+      return;
+    }
+    if (!LICENSE_API_URL) {
+      statusEl.textContent = 'Online license activation endpoint is being connected — check back shortly.';
+      statusEl.classList.remove('hidden');
+      return;
+    }
+    statusEl.textContent = 'Verifying license key…';
+    statusEl.classList.remove('hidden');
+    try {
+      const res = await fetch(`${LICENSE_API_URL}/activate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key, instance_name: 'LedgerPort Web Browser' })
+      });
+      const data = await res.json();
+      if (res.ok && data.valid) {
+        activeLicense = { valid: true, maskedKey: data.maskedKey || `${key.slice(0, 4)}••••`, instanceId: data.instanceId || '' };
+        localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(activeLicense));
+        refreshLicenseUI();
+        runPipeline();
+      } else {
+        statusEl.textContent = data.error || 'License key could not be verified.';
+      }
+    } catch {
+      statusEl.textContent = 'Could not reach license server. Please check your connection and try again.';
+    }
+  });
+}
+
+refreshLicenseUI();
 
 const params = new URLSearchParams(window.location.search);
 const initSample = params.get('sample');
