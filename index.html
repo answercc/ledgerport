@@ -3,26 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LedgerPort — Offline Bank CSV to OFX &amp; QBO Statement Converter (Windows &amp; Mac)</title>
-  <meta name="description" content="Convert bank &amp; credit card CSV statements to validated OFX 1.02 &amp; QBO Web Connect files 100% locally in your browser on Windows &amp; Mac. 9 auto-detected templates + Manual Column Mapper. $19.99 one-time license." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'self' https://*.workers.dev https://api.ledgerport.com;" />
+  <title>LedgerPort — Offline Bank CSV to QBO &amp; OFX Converter (Windows, Mac &amp; Chrome)</title>
+  <meta name="description" content="Convert bank &amp; credit card CSV statements to validated OFX 1.02 &amp; QBO Web Connect files 100% locally in your browser on Windows, Mac, or Linux. 9 auto-detected templates + Manual Column Mapper. $29 one-time lifetime license." />
+  <link rel="canonical" href="https://answercc.github.io/ledgerport/" />
   <link rel="icon" type="image/png" href="./favicon.png" />
-  <meta property="og:title" content="LedgerPort — Offline Bank CSV to .OFX &amp; .QBO Statement Converter" />
-  <meta property="og:description" content="Convert bank CSVs to .OFX &amp; .QBO without uploading private bank statements. 9 built-in templates + Manual Column Mapper. $19.99 one-time Mac app." />
+  <meta property="og:title" content="LedgerPort — Offline Bank CSV to .QBO &amp; .OFX Converter" />
+  <meta property="og:description" content="Convert bank CSVs to .QBO &amp; .OFX 100% locally in your browser on Windows, Mac, and Linux with zero bank statement uploads. Free 20-row trial + $29 one-time lifetime license." />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://answercc.github.io/ledgerport/" />
   <link rel="stylesheet" href="./styles.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
+    "@type": "WebApplication",
     "name": "LedgerPort",
-    "operatingSystem": "macOS 14+",
-    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "Windows, macOS, Linux, ChromeOS",
+    "browserRequirements": "Requires modern browser (Chrome, Edge, Safari, Firefox)",
+    "applicationCategory": "UtilitiesApplication",
     "offers": {
       "@type": "Offer",
-      "price": "19.99",
+      "price": "29.00",
       "priceCurrency": "USD"
     },
-    "description": "Independent offline macOS utility that converts bank and payment CSV statements into strictly validated OFX 1.02 and QBO files with zero cloud uploads."
+    "description": "Independent client-side file conversion utility that converts bank and payment CSV statements into validated OFX 1.02 and QBO files locally in the browser with zero statement uploads."
   }
   </script>
 </head>
@@ -33,14 +37,15 @@
         <span class="brand-mark">LP</span>
         <div>
           <div class="brand-name">LedgerPort</div>
-          <div class="brand-sub">Offline Bank CSV &rarr; OFX / QBO (Windows &amp; Mac)</div>
+          <div class="brand-sub">Offline Bank CSV &rarr; QBO / OFX (Windows &amp; Mac)</div>
         </div>
       </a>
       <div style="display:flex; align-items:center; gap:14px; flex-wrap:nowrap;">
         <nav style="display:flex; gap:14px; font-size:13px; white-space:nowrap;">
-          <a href="#converter" style="color:#cbd5e1; text-decoration:none; font-weight:500;">Precheck</a>
+          <a href="#converter" style="color:#cbd5e1; text-decoration:none; font-weight:500;">Converter</a>
           <a href="#banks" style="color:#cbd5e1; text-decoration:none; font-weight:500;">Banks</a>
           <a href="./support.html" style="color:#cbd5e1; text-decoration:none; font-weight:500;">Support</a>
+          <a href="./terms.html" style="color:#cbd5e1; text-decoration:none; font-weight:500;">Terms</a>
           <a href="./privacy.html" style="color:#cbd5e1; text-decoration:none; font-weight:500;">Privacy</a>
         </nav>
         <div class="pill-offline" style="white-space:nowrap;">
@@ -53,27 +58,27 @@
   <main class="wrap">
     <!-- Hero -->
     <section class="hero">
-      <div class="eyebrow">NO $199/YEAR SUBSCRIPTION &middot; PRECHECK BEFORE YOU BUY</div>
-      <h1>Convert Bank CSVs to QuickBooks <code>.QBO</code> &amp; <code>.OFX</code> — Without Uploading Your Bank Statements.</h1>
+      <div class="eyebrow">NO $199/YEAR SUBSCRIPTION &middot; FULL LOCAL PRECHECK BEFORE YOU BUY</div>
+      <h1>Convert Bank CSVs to QuickBooks&reg; <code>.QBO</code> &amp; <code>.OFX</code> — Without Uploading Your Bank Statements.</h1>
       <p class="lead">
-        Built for <strong>Chase, Bank of America, Wells Fargo, Capital One, American Express, PayPal, and Stripe</strong>.
-        Fixes <code>OL-221</code> / <code>OL-222</code> parser crashes, credit card sign flips, and duplicate imports automatically — 100% offline in your browser or native Mac app.
+        Built for <strong>Chase, Bank of America, Wells Fargo, Capital One, American Express, PayPal, Stripe</strong>, plus any regional/international CSV (including semicolon <code>;</code>, European decimals, and UTF-16).
+        Eliminates <code>OL-221</code> / <code>OL-222</code> formatting errors, Amex sign flips, and duplicate FITIDs — 100% offline in your browser.
       </p>
       <div class="price-anchor">
         <span>ProperSoft: <s>$199.99/yr</s></span>
         <span>&middot;</span>
         <span>Cloud Converters: <s>$15–$20/mo + Cloud Upload</s></span>
         <span>&middot;</span>
-        <span class="anchor-win">LedgerPort Lifetime License: <strong>$19.99 Once (Windows &amp; Mac)</strong></span>
+        <span class="anchor-win">LedgerPort Lifetime: <strong>$29 Once (14-Day Refund Guarantee)</strong></span>
       </div>
     </section>
 
-    <!-- Interactive Zero-Upload Precheck & 10-Row Free Converter -->
+    <!-- Interactive Zero-Upload Precheck & 20-Row Free Converter -->
     <section class="card workspace" id="converter">
       <div class="ws-head">
         <div>
-          <h2>Free Local Precheck &amp; 10-Row Trial Export</h2>
-          <p class="muted">Disconnect Wi-Fi and test it — your CSV never leaves this browser tab. If we cannot map your bank format, we tell you upfront.</p>
+          <h2>Free Full-File Audit &amp; 20-Row Trial Export</h2>
+          <p class="muted">Disconnect Wi-Fi and test it — your CSV never leaves this browser tab. Inspect every normalized row, credit/debit sum, and validation check before paying a dime.</p>
         </div>
         <div class="sample-bar">
           <span class="sample-lbl">Try a sample CSV:</span>
@@ -82,15 +87,15 @@
           <button class="chip-btn" data-sample="bofa_checking">BofA (Preamble)</button>
           <button class="chip-btn" data-sample="wells_fargo_bare">Wells Fargo (No Header)</button>
           <button class="chip-btn" data-sample="paypal_activity">PayPal (Net/Gross)</button>
-          <button class="chip-btn chip-warn" data-sample="unsupported">Unsupported Test</button>
+          <button class="chip-btn chip-warn" data-sample="eu_semicolon">EU Semicolon Test</button>
         </div>
       </div>
 
       <label class="dropzone" id="dropzone" for="csvFileInput">
-        <input type="file" id="csvFileInput" accept=".csv,text/csv,text/plain" hidden />
+        <input type="file" id="csvFileInput" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden />
         <div class="dz-icon">&#128196;</div>
         <div class="dz-title">Drop your bank <code>.csv</code> file here, or click to browse</div>
-        <div class="dz-sub">Supported: Chase &middot; Bank of America &middot; Wells Fargo &middot; Capital One &middot; Amex &middot; PayPal &middot; Stripe</div>
+        <div class="dz-sub">Auto-detects comma/semicolon/tab &middot; UTF-8, UTF-16 &amp; Windows-1252 &middot; 9 US templates + Manual Mapper</div>
       </label>
 
       <!-- Fail-Closed Unsupported Banner + 1-Click Manual Mapper Trigger -->
@@ -99,7 +104,7 @@
         <p id="unsupportedReason"></p>
         <div style="margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <button class="btn btn-primary" id="openManualMapperBtn" type="button">Map Columns Manually (Any Bank CSV)</button>
-          <span class="muted">We block export until your Date &amp; Amount columns pass strict pre-export validation.</span>
+          <span class="muted">We block export fail-closed until your Date, Amount, and Currency columns pass strict validation.</span>
         </div>
       </div>
 
@@ -109,19 +114,21 @@
           <strong>Manual Column Mapper (Works With Any Regional / Custom CSV)</strong>
           <button class="chip-btn" id="closeManualMapperBtn" type="button">Back to Auto-Detect</button>
         </div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; font-size:13px;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; font-size:13px;">
+          <label>Header Row<select id="mapHeaderRow" style="width:100%; margin-top:4px;"></select></label>
           <label>Date Column<select id="mapDateCol" style="width:100%; margin-top:4px;"></select></label>
           <label>Description Column<select id="mapDescCol" style="width:100%; margin-top:4px;"></select></label>
           <label id="mapSingleAmtWrap">Amount Column<select id="mapAmtCol" style="width:100%; margin-top:4px;"></select></label>
           <label id="mapDebitWrap" class="hidden">Debit Column<select id="mapDebitCol" style="width:100%; margin-top:4px;"></select></label>
           <label id="mapCreditWrap" class="hidden">Credit Column<select id="mapCreditCol" style="width:100%; margin-top:4px;"></select></label>
+          <label>Balance Col (Opt.)<select id="mapBalCol" style="width:100%; margin-top:4px;"></select></label>
           <label>Currency
             <select id="mapCurrency" style="width:100%; margin-top:4px;">
               <option value="USD">USD ($)</option>
               <option value="CAD">CAD ($)</option>
-              <option value="GBP">GBP (£)</option>
+              <option value="GBP">GBP (&pound;)</option>
               <option value="AUD">AUD ($)</option>
-              <option value="EUR">EUR (€)</option>
+              <option value="EUR">EUR (&euro;)</option>
             </select>
           </label>
         </div>
@@ -214,35 +221,37 @@
             <tbody id="txTableBody"></tbody>
           </table>
         </div>
-        <div class="table-foot muted" id="tableFoot"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:8px;">
+          <div class="table-foot muted" id="tableFoot" style="margin:0;"></div>
+          <button class="chip-btn hidden" id="toggleAllRowsBtn" type="button">Show All Rows</button>
+        </div>
 
         <!-- Export Action Bar -->
         <div class="export-bar">
           <div class="export-left">
-            <button class="btn btn-primary" id="exportTrialBtn">Download Free 10-Row Trial (.QBO)</button>
+            <button class="btn btn-primary" id="exportTrialBtn">Download Free 20-Row Trial (.QBO)</button>
             <span class="export-note muted" id="exportNote">Test importing into QuickBooks first before paying a dime.</span>
           </div>
           <div class="export-right hidden" id="upgradeBox">
-            <a href="#pro-license" class="btn btn-accent" id="upgradeMacBtn">Unlock Unlimited Rows — $19.99 Once &rarr;</a>
+            <a href="#pro-license" class="btn btn-accent" id="upgradeMacBtn">Unlock Unlimited Rows &mdash; $29 Once &rarr;</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Cross-Platform Lifetime License Section (Windows + Mac + Linux Browser Pro) -->
+    <!-- Cross-Platform Lifetime License Section (Windows + Mac + Linux + Chrome Extension) -->
     <section class="card mac-cta" id="pro-license">
       <div class="mac-left">
-        <div class="eyebrow">WORKS ON WINDOWS, MAC &amp; LINUX &middot; NO INSTALL REQUIRED</div>
-        <h2>Need Unlimited Transactions &amp; Full-Year Tax Statements?</h2>
+        <div class="eyebrow">WINDOWS, MAC, LINUX &amp; CHROME EXTENSION &middot; ONE-TIME LICENSE</div>
+        <h2>Need Full Monthly &amp; Annual Tax Statements Unlocked?</h2>
         <p class="muted">
-          Unlock unlimited rows directly inside this offline browser app on <strong>Windows, Mac, Linux, or Chromebook</strong> — no installer, no security warnings, no accounts, and zero cloud statement uploads.
-          <strong>One-time $19.99 lifetime license key.</strong>
+          Pay once — never pay $199.99/year again. Unlock unlimited rows locally across Web Pro and the Chrome Extension with <strong>zero cloud uploads</strong> and a <strong>14-day money-back guarantee</strong>.
         </p>
         <ul class="check-list">
-          <li><strong>Precheck before you buy:</strong> Free unlimited precheck &amp; 10-row trial export right above.</li>
-          <li><strong>9 Auto-Detected Templates + Manual Mapper:</strong> Chase, BofA, Wells Fargo, Capital One, Amex, PayPal, Stripe, plus any regional CSV worldwide.</li>
-          <li><strong>Fixes QuickBooks OL-222 &amp; OL-221:</strong> SGML escaping, Windows <code>CRLF</code>, 14-digit noon timestamps, and explicit Checking vs Credit Card routing.</li>
-          <li><strong>Zero duplicate imports &amp; exact cents:</strong> Deterministic SHA-256 <code>FITID</code>s + exact integer-cent arithmetic across 10,000+ row annual exports.</li>
+          <li><strong>Full-file audit before you buy:</strong> Preview every row and export a free 20-row trial first.</li>
+          <li><strong>9 US templates + Global Manual Mapper:</strong> Handles comma/semicolon/tab, European decimals (<code>1.234,56</code>), UTF-16, and <code>DD/MM/YYYY</code>.</li>
+          <li><strong>Self-serve device transfers:</strong> Personal includes 3 browser slots; Bookkeeper Pro includes 5 slots with 1-click deactivation.</li>
+          <li><strong>Direct email support:</strong> <a href="mailto:support@ledgerport.com">support@ledgerport.com</a> &middot; <a href="./terms.html">14-Day Refund Policy</a>.</li>
         </ul>
 
         <!-- License Key Activation Bar -->
@@ -251,17 +260,19 @@
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <input type="text" id="licenseKeyInput" placeholder="Enter key (e.g. LP-XXXX-XXXX-XXXX)" style="flex:1; min-width:220px; padding:8px 12px; border:1px solid #cbd5e1; border-radius:8px; font-family:ui-monospace,monospace; font-size:13px;" />
             <button class="btn btn-primary" id="activateKeyBtn" type="button">Activate Key</button>
+            <button class="chip-btn hidden" id="deactivateKeyBtn" type="button">Deactivate This Browser</button>
           </div>
           <div class="muted hidden" id="licenseStatusMsg" style="margin-top:8px; font-size:12.5px;"></div>
         </div>
       </div>
-      <div class="mac-right">
+      <div class="mac-right" style="display:flex; flex-direction:column; gap:12px;">
         <div class="price-card">
-          <div class="pc-tag" id="licenseBadgeTag">Lifetime Web Pro · Windows &amp; Mac</div>
-          <div class="pc-price tabular">$19.99</div>
-          <div class="pc-term">One-Time Purchase &middot; Never Expires</div>
-          <div class="pc-note">Instant License Key · 100% Local Processing · Zero Bank Uploads.</div>
-          <button class="btn btn-primary" style="width:100%; margin-top:14px;" id="buyLicenseBtn" type="button">Buy Lifetime License — $19.99 Once</button>
+          <div class="pc-tag" id="licenseBadgeTag">Personal Lifetime &middot; Up to 3 Devices</div>
+          <div class="pc-price tabular">$29</div>
+          <div class="pc-term">One-Time Purchase &middot; v1.x Perpetual Access</div>
+          <div class="pc-note">Instant License Key &middot; 100% Local Processing &middot; 14-Day Refund Guarantee.</div>
+          <button class="btn btn-primary" style="width:100%; margin-top:12px;" id="buyLicenseBtn" type="button">Buy Personal Lifetime &mdash; $29 Once</button>
+          <button class="chip-btn" style="width:100%; margin-top:8px; padding:9px 12px; font-weight:600;" id="buyTeamLicenseBtn" type="button">Bookkeeper Pro (5 Devices) &mdash; $59 Once</button>
           <div class="notify-msg hidden" id="notifyMsg"></div>
         </div>
       </div>
@@ -269,8 +280,8 @@
 
     <!-- Dedicated Bank & Error-Fix Guides (16 High-Intent SEO Internal Links) -->
     <section class="card" id="banks" style="padding:20px 22px; margin-bottom:22px;">
-      <div class="eyebrow">16 VERIFIED BANK, ERROR-FIX &amp; SOFTWARE GUIDES</div>
-      <h2 style="margin:6px 0 12px; font-size:20px;">Dedicated Conversion &amp; Troubleshooting Guides</h2>
+      <div class="eyebrow">16 DEDICATED BANK, ERROR-FIX &amp; SOFTWARE GUIDES</div>
+      <h2 style="margin:6px 0 12px; font-size:20px;">Conversion &amp; Troubleshooting Guides</h2>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(215px, 1fr)); gap:10px;">
         <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./chase-csv-to-qbo.html"><strong>Chase</strong> &rarr; QBO / OFX</a>
         <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./bofa-csv-to-qbo.html"><strong>Bank of America</strong> &rarr; QBO</a>
@@ -281,7 +292,7 @@
         <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./stripe-csv-to-qbo.html"><strong>Stripe Balance</strong> UTC/ID</a>
         <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./quickbooks-error-ol-222-fix.html"><strong>Fix Error OL-222</strong> Guide</a>
         <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./quickbooks-error-ol-221-fix.html"><strong>Fix Error OL-221</strong> Guide</a>
-        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./propersoft-alternative.html"><strong>ProperSoft Alternative</strong> ($19.99)</a>
+        <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./propersoft-alternative.html"><strong>ProperSoft Alternative</strong> ($29)</a>
         <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./discover-csv-to-qbo.html"><strong>Discover Card</strong> &rarr; QBO</a>
         <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./citi-csv-to-qbo.html"><strong>Citibank (Citi)</strong> &rarr; QBO</a>
         <a class="chip-btn" style="text-decoration:none; display:block; padding:10px 12px;" href="./td-bank-csv-to-qbo.html"><strong>TD Bank (US/CA)</strong> &rarr; QBO</a>
@@ -291,35 +302,37 @@
       </div>
     </section>
 
-    <!-- SEO & Troubleshooting Knowledge Base (Zero-CS Deflection) -->
+    <!-- SEO & Troubleshooting Knowledge Base -->
     <section class="faq-grid" id="troubleshooting">
       <article class="card faq-card">
         <h3>Fixing QuickBooks Error OL-222</h3>
-        <p class="muted"><code>OL-222</code> happens when a bank CSV contains raw ampersands (<code>&amp;</code> like "AT&amp;T &amp; Co"), curly quotes, non-ASCII characters, or Unix <code>LF</code> line breaks. LedgerPort strips non-ASCII symbols, escapes SGML entities, clamps <code>NAME</code> to 32 chars, and enforces Windows <code>CRLF</code>.</p>
+        <p class="muted"><code>OL-222</code> commonly occurs when a bank CSV contains raw ampersands (<code>&amp;</code> like "AT&amp;T &amp; Co"), curly quotes, non-ASCII characters, or Unix <code>LF</code> line breaks. LedgerPort strips unsafe control characters, escapes SGML entities, clamps <code>NAME</code> to 32 chars, and enforces Windows <code>CRLF</code>.</p>
       </article>
       <article class="card faq-card">
         <h3>Fixing QuickBooks Error OL-221</h3>
-        <p class="muted"><code>OL-221</code> occurs when <code>INTU.BID</code> is invalid or a credit card CSV is wrapped inside <code>BANKMSGSRSV1</code> instead of <code>CREDITCARDMSGSRSV1</code>. LedgerPort routes every whitelisted checking and credit card template to its exact Intuit container.</p>
+        <p class="muted"><code>OL-221</code> occurs when <code>INTU.BID</code> is missing or a credit card CSV is wrapped inside <code>BANKMSGSRSV1</code> instead of <code>CREDITCARDMSGSRSV1</code>. LedgerPort routes whitelisted templates cleanly and gives you an explicit Checking / Savings / Credit Card selector.</p>
       </article>
       <article class="card faq-card">
         <h3>Stopping Amex Sign Inversions</h3>
-        <p class="muted">American Express exports purchases as positive numbers, causing QuickBooks to log expenses as income. LedgerPort auto-enables sign inversion for Amex and lets you verify totals in red/green before export.</p>
+        <p class="muted">American Express exports purchases as positive numbers, causing QuickBooks to log expenses as income. LedgerPort auto-enables sign inversion for Amex and lets you verify credit/debit totals before saving.</p>
       </article>
       <article class="card faq-card">
-        <h3>Preventing Duplicate Imports (FITID)</h3>
-        <p class="muted">Cheap converters generate random <code>FITID</code> IDs, duplicating entries whenever date ranges overlap. LedgerPort preserves native Bank/PayPal/Stripe IDs or hashes canonical fields deterministically into &le;32-char <code>FITID</code>s.</p>
+        <h3>Reducing Duplicate Imports (FITID)</h3>
+        <p class="muted">Random <code>FITID</code> values cause duplicate entries whenever exported date ranges overlap. LedgerPort preserves native Bank/PayPal/Stripe IDs or hashes canonical fields deterministically into &le;32-char <code>FITID</code>s.</p>
       </article>
     </section>
   </main>
 
   <footer class="footer wrap">
     <div>
-      LedgerPort &middot; 100% Local Processing &middot;
+      LedgerPort &middot; Independent Offline File Conversion Utility &middot;
+      <a href="./terms.html" style="color:var(--muted);">Terms &amp; 14-Day Refunds</a> &middot;
       <a href="./privacy.html" style="color:var(--muted);">Privacy Policy</a> &middot;
-      <a href="./support.html" style="color:var(--muted);">Support &amp; Troubleshooting</a>
+      <a href="./support.html" style="color:var(--muted);">Support</a> &middot;
+      <a href="mailto:support@ledgerport.com" style="color:var(--muted);">support@ledgerport.com</a>
     </div>
     <div style="margin-top:6px;">
-      Not affiliated with Intuit Inc., QuickBooks, Chase, Bank of America, Wells Fargo, Capital One, American Express, PayPal, or Stripe.
+      Not affiliated with Intuit Inc., QuickBooks&reg;, Quicken, Xero, Chase, Bank of America, Wells Fargo, Capital One, American Express, PayPal, or Stripe.
     </div>
   </footer>
 

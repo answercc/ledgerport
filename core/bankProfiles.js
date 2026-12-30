@@ -169,21 +169,55 @@ export function parseMoneyToCents(raw) {
     s = s.slice(1, -1).trim();
   }
 
-  s = s.replace(/[$£€,\s]/g, '');
+  // Strip currency symbols and spaces (including non-breaking space U+00A0)
+  s = s.replace(/[$£€¥\u00a0\s]/g, '');
+
+  // Handle leading or trailing signs (e.g. "-123.45" or "123.45-")
   if (s.startsWith('-')) {
     negative = !negative;
     s = s.slice(1);
   } else if (s.startsWith('+')) {
     s = s.slice(1);
   }
+  if (s.endsWith('-')) {
+    negative = !negative;
+    s = s.slice(0, -1);
+  } else if (s.endsWith('+')) {
+    s = s.slice(0, -1);
+  }
+
+  // Detect European decimal comma format (e.g. "1.234,56" or "45,90") vs US format ("1,234.56")
+  const hasComma = s.includes(',');
+  const hasDot = s.includes('.');
+  if (hasComma && hasDot) {
+    if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+      // European: dots are thousands separators, last comma is decimal separator
+      s = s.replace(/\./g, '').replace(',', '.');
+    } else {
+      // US/UK: commas are thousands separators, dot is decimal separator
+      s = s.replace(/,/g, '');
+    }
+  } else if (hasComma) {
+    const commaParts = s.split(',');
+    if (commaParts.length === 2 && commaParts[1].length >= 1 && commaParts[1].length <= 2) {
+      // Unambiguous decimal comma (e.g. "45,90" or "120,5")
+      s = `${commaParts[0]}.${commaParts[1]}`;
+    } else {
+      // Thousands grouping commas (e.g. "1,234" or "1,000,000")
+      s = s.replace(/,/g, '');
+    }
+  }
 
   if (!/^\d+(\.\d+)?$/.test(s)) return null;
 
   const [wholePart, fracRaw = ''] = s.split('.');
+  const wholeNum = parseInt(wholePart, 10);
+  if (!Number.isSafeInteger(wholeNum) || wholeNum > 90000000000000) return null;
   const fracPadded = (fracRaw + '00').slice(0, 2);
   const thirdDigit = fracRaw.length > 2 ? parseInt(fracRaw[2], 10) : 0;
-  let cents = parseInt(wholePart, 10) * 100 + parseInt(fracPadded, 10);
+  let cents = wholeNum * 100 + parseInt(fracPadded, 10);
   if (thirdDigit >= 5) cents += 1;
+  if (!Number.isSafeInteger(cents)) return null;
 
   return negative && cents !== 0 ? -cents : cents;
 }
@@ -463,8 +497,23 @@ export function precheckAndNormalize(rows, options = {}) {
       }
     }
 
-    const rawCurr = (getCell(profile.currencyCol) || 'USD').trim().toUpperCase();
-    const currency = /^[A-Z]{3}$/.test(rawCurr) ? rawCurr : 'USD';
+    const rawCurrCell = profile.currencyCol ? String(getCell(profile.currencyCol) || '').trim().toUpperCase() : '';
+    let currency = 'USD';
+    if (profile.currencyCol && rawCurrCell !== '') {
+      if (!/^[A-Z]{3}$/.test(rawCurrCell)) {
+        return {
+          supported: false,
+          canUseManualMapper: false,
+          reason: `Invalid ISO-4217 currency code "${rawCurrCell}" on line ${lineNum}. Export blocked fail-closed to prevent mislabeling currency.`,
+          profile,
+          detectedHeaders: detection.rawHeaders,
+          transactions: [],
+          skippedRows,
+          warnings
+        };
+      }
+      currency = rawCurrCell;
+    }
     currencies.add(currency);
 
     transactions.push({
@@ -507,7 +556,18 @@ export function precheckWithManualMapping(rows, mapping, options = {}) {
     : 'CHECKING';
   const isCreditCard = accountType === 'CREDITCARD';
   const rawCurr = String(mapping.currency || 'USD').trim().toUpperCase();
-  const currency = /^[A-Z]{3}$/.test(rawCurr) ? rawCurr : 'USD';
+  if (!/^[A-Z]{3}$/.test(rawCurr)) {
+    return {
+      supported: false,
+      canUseManualMapper: true,
+      reason: `Invalid ISO-4217 currency code "${rawCurr}". Select a valid 3-letter currency (USD, CAD, GBP, AUD, EUR).`,
+      detectedHeaders: rawHeaders,
+      transactions: [],
+      skippedRows: [],
+      warnings: []
+    };
+  }
+  const currency = rawCurr;
   const invertSign = options.invertSign !== undefined ? Boolean(options.invertSign) : Boolean(mapping.invertSign);
   const preferDMY = Boolean(mapping.preferDMY);
 

@@ -1,11 +1,14 @@
-import { parseCSV } from './core/csvParser.js';
+import { parseCSV, decodeCsvBuffer } from './core/csvParser.js';
 import { precheckAndNormalize, formatCents } from './core/bankProfiles.js';
 import { generateQBO, validateQBO, sanitizeOfxText } from './core/qboGenerator.js';
 
-const FREE_TRIAL_LIMIT = 10;
-const LICENSE_STORAGE_KEY = 'ledgerport_license_v1';
-// Populated once Creem.io Checkout + Cloudflare Worker license API are live:
-const CREEM_CHECKOUT_URL = '';
+const FREE_TRIAL_LIMIT = 20;
+const LICENSE_STORAGE_KEY = 'ledgerport_license_v2';
+const REVALIDATE_INTERVAL_MS = 24 * 60 * 60 * 1000; // Silent re-check once every 24h when online
+
+// Populated once custom domain + Creem.io Checkout + Cloudflare Worker are bound:
+const CREEM_PERSONAL_CHECKOUT_URL = '';
+const CREEM_TEAM_CHECKOUT_URL = '';
 const LICENSE_API_URL = '';
 
 function loadSavedLicense() {
@@ -13,9 +16,22 @@ function loadSavedLicense() {
     const raw = localStorage.getItem(LICENSE_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    return parsed && parsed.valid && parsed.maskedKey ? parsed : null;
+    if (!parsed || !parsed.key || !parsed.instanceId || !parsed.maskedKey) return null;
+    // Require either a server-issued signed token or valid activation metadata
+    if (parsed.valid !== true) return null;
+    return parsed;
   } catch {
     return null;
+  }
+}
+
+function saveLicense(obj) {
+  activeLicense = obj;
+  try {
+    if (obj) localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(obj));
+    else localStorage.removeItem(LICENSE_STORAGE_KEY);
+  } catch {
+    // Ignore storage quota errors in restricted private tabs
   }
 }
 
@@ -34,7 +50,17 @@ const SAMPLES = {
 12/09/2026,12/10/2026,"WHOLE FOODS & MARKET",Groceries,Sale,-118.25,
 12/10/2026,12/11/2026,"ZOOM VIDEO COMM",Software,Sale,-15.99,
 12/11/2026,12/12/2026,"AUTOMATIC PAYMENT - THANK YOU",,Payment,1200.00,
-12/12/2026,12/13/2026,"FEDEX OFFICE PRINT",Supplies,Sale,-44.10,`,
+12/12/2026,12/13/2026,"FEDEX OFFICE PRINT",Supplies,Sale,-44.10,
+12/13/2026,12/14/2026,"COSTCO WHOLESALE #041",Supplies,Sale,-186.40,
+12/14/2026,12/15/2026,"CLOUDFLARE REGISTRAR",Software,Sale,-10.44,
+12/15/2026,12/16/2026,"UBER TRIP BUSINESS",Travel,Sale,-29.85,
+12/16/2026,12/17/2026,"OFFICE DEPOT #2210",Office,Sale,-63.20,
+12/17/2026,12/18/2026,"APPLE.COM/BILL",Software,Sale,-19.99,
+12/18/2026,12/19/2026,"SHELL OIL 57442",Fuel,Sale,-52.10,
+12/19/2026,12/20/2026,"LINKEDIN PREM",Marketing,Sale,-39.99,
+12/20/2026,12/21/2026,"MAILCHIMP MONTHLY",Marketing,Sale,-45.00,
+12/21/2026,12/22/2026,"VERIZON BUSINESS",Bills & Utilities,Sale,-98.50,
+12/22/2026,12/23/2026,"STAPLES DIRECT",Office,Sale,-71.30,`,
 
   amex_credit: `Date,Description,Card Member,Account #,Amount,Extended Details,Reference
 12/10/2026,"DELTA AIR LINES & CARGO",JANE DOE,-51001,412.80,"Flight ATL to SFO",320263480112233445
@@ -61,9 +87,10 @@ Date,Description,Amount,Running Bal.
 "12/11/2026","11:00:00","PST","Pending Buyer","General Payment","Pending","USD","50.00","-1.75","48.25","wait@acme.com","me@shop.com","9XY99999ZZ000000P"
 "12/12/2026","14:22:00","PST","DigitalOcean LLC","PreApproved Payment","Completed","USD","-24.00","0.00","-24.00","me@shop.com","billing@do.com","8AB54321CD987654E"`,
 
-  unsupported: `Fecha,Concepto,Importe,Saldo
-2026-12-01,Supermercado Central,-35.20,1000.00
-2026-12-02,Transferencia Recibida,450.00,1450.00`
+  eu_semicolon: `Exported by EuroBank Online
+Datum;Beschreibung;Betrag;Saldo
+01/12/2026;REWE Supermarkt;-42,80;2.457,20
+02/12/2026;Kundenrechnung #104;1.250,00;3.707,20`
 };
 
 const state = {
@@ -74,7 +101,8 @@ const state = {
   customInvert: undefined,
   useGross: false,
   accountTypeOverride: undefined,
-  useManualMapper: false
+  useManualMapper: false,
+  showAllRows: false
 };
 
 const el = (id) => document.getElementById(id);
@@ -95,6 +123,25 @@ function makeCell(text, className) {
   return td;
 }
 
+function populateHeaderRowSelect(rows) {
+  const hdrSel = el('mapHeaderRow');
+  if (!hdrSel) return;
+  hdrSel.textContent = '';
+  const maxCheck = Math.min(rows.length - 1, 15);
+  let guessed = 0;
+  for (let i = 0; i <= Math.max(0, maxCheck); i++) {
+    const opt = document.createElement('option');
+    opt.value = String(i);
+    const preview = (rows[i] || []).slice(0, 4).join(' | ').slice(0, 42);
+    opt.textContent = `Row ${i + 1}: ${preview || '(empty)'}`;
+    hdrSel.appendChild(opt);
+    if (guessed === 0 && (rows[i] || []).length >= 3) {
+      guessed = i;
+    }
+  }
+  hdrSel.value = String(guessed);
+}
+
 function populateManualSelects(headers) {
   const ids = ['mapDateCol', 'mapDescCol', 'mapAmtCol', 'mapDebitCol', 'mapCreditCol'];
   ids.forEach((id, idx) => {
@@ -110,16 +157,37 @@ function populateManualSelects(headers) {
     const defIdx = Math.min(idx < 3 ? idx : Math.min(idx, headers.length - 1), Math.max(0, headers.length - 1));
     sel.value = String(defIdx);
   });
+
+  const balSel = el('mapBalCol');
+  if (balSel) {
+    balSel.textContent = '';
+    const noneOpt = document.createElement('option');
+    noneOpt.value = '-1';
+    noneOpt.textContent = '(None)';
+    balSel.appendChild(noneOpt);
+    headers.forEach((h, colIdx) => {
+      const opt = document.createElement('option');
+      opt.value = String(colIdx);
+      opt.textContent = `${colIdx + 1}: ${h || `Column ${colIdx + 1}`}`;
+      balSel.appendChild(opt);
+    });
+    // Auto-select obvious balance column if present
+    const balIdx = headers.findIndex((h) => /bal|saldo|solde/i.test(String(h || '')));
+    balSel.value = balIdx >= 0 ? String(balIdx) : '-1';
+  }
 }
 
 function getManualMapping() {
+  const headerRowIndex = parseInt(el('mapHeaderRow')?.value || '0', 10) || 0;
+  const balVal = parseInt(el('mapBalCol')?.value || '-1', 10);
   return {
-    headerRowIndex: 0,
+    headerRowIndex,
     dateColIndex: parseInt(el('mapDateCol').value, 10) || 0,
     descColIndex: parseInt(el('mapDescCol').value, 10) || 1,
     amountColIndex: parseInt(el('mapAmtCol').value, 10) || 2,
     debitColIndex: parseInt(el('mapDebitCol').value, 10) || 2,
     creditColIndex: parseInt(el('mapCreditCol').value, 10) || 3,
+    balanceColIndex: balVal >= 0 ? balVal : undefined,
     useSplitDebitCredit: Boolean(el('mapSplitCheck').checked),
     preferDMY: Boolean(el('mapDmyCheck').checked),
     currency: el('mapCurrency').value || 'USD',
@@ -216,7 +284,8 @@ function runPipeline() {
 
   const tbody = el('txTableBody');
   tbody.textContent = '';
-  const previewRows = pre.transactions.slice(0, 15);
+  const visibleLimit = state.showAllRows ? Math.min(pre.transactions.length, 500) : 15;
+  const previewRows = pre.transactions.slice(0, visibleLimit);
   previewRows.forEach((tx, idx) => {
     const tr = document.createElement('tr');
     const amtClass = tx.amountCents >= 0 ? 'num pos' : 'num neg';
@@ -228,9 +297,21 @@ function runPipeline() {
     tbody.appendChild(tr);
   });
 
-  el('tableFoot').textContent = pre.transactions.length > 15
-    ? `Showing first 15 of ${pre.transactions.length} transactions.`
-    : `Showing all ${pre.transactions.length} verified transactions.`;
+  const toggleAllBtn = el('toggleAllRowsBtn');
+  if (pre.transactions.length > 15) {
+    el('tableFoot').textContent = state.showAllRows
+      ? `Showing ${previewRows.length} of ${pre.transactions.length} verified transactions.`
+      : `Showing first 15 of ${pre.transactions.length} verified transactions.`;
+    if (toggleAllBtn) {
+      toggleAllBtn.classList.remove('hidden');
+      toggleAllBtn.textContent = state.showAllRows
+        ? 'Collapse Preview'
+        : `Inspect All ${Math.min(pre.transactions.length, 500)} Rows`;
+    }
+  } else {
+    el('tableFoot').textContent = `Showing all ${pre.transactions.length} verified transactions.`;
+    if (toggleAllBtn) toggleAllBtn.classList.add('hidden');
+  }
 
   const ext = format.toUpperCase();
   const exportCount = isUnlocked ? pre.transactions.length : Math.min(pre.transactions.length, FREE_TRIAL_LIMIT);
@@ -240,12 +321,12 @@ function runPipeline() {
 
   if (!isUnlocked && pre.transactions.length > FREE_TRIAL_LIMIT) {
     el('upgradeBox').classList.remove('hidden');
-    el('exportNote').textContent = `Your file has ${pre.transactions.length} rows. Free trial exports first ${FREE_TRIAL_LIMIT} rows so you can verify import first.`;
+    el('exportNote').textContent = `Your file has ${pre.transactions.length} rows. Free trial exports first ${FREE_TRIAL_LIMIT} rows (balance set to 0.00 for safe format testing).`;
   } else {
     el('upgradeBox').classList.add('hidden');
     el('exportNote').textContent = isUnlocked
       ? `Lifetime License Active (${activeLicense.maskedKey}) — Unlimited rows unlocked 100% locally.`
-      : '100% local download — test directly in your desktop or cloud accounting software.';
+      : '100% local download — test directly in QuickBooks, Quicken, or Xero.';
   }
 }
 
@@ -257,22 +338,38 @@ function loadCsvText(text, name) {
   state.useGross = false;
   state.accountTypeOverride = undefined;
   state.useManualMapper = false;
+  state.showAllRows = false;
   el('manualMapperPanel').classList.add('hidden');
   if (state.parsedRows.length > 0) {
-    populateManualSelects(state.parsedRows[0]);
+    populateHeaderRowSelect(state.parsedRows);
+    const hdrIdx = parseInt(el('mapHeaderRow')?.value || '0', 10) || 0;
+    populateManualSelects(state.parsedRows[hdrIdx] || state.parsedRows[0]);
   }
   runPipeline();
+}
+
+function handleSelectedFile(file) {
+  if (!file) return;
+  if (typeof file.arrayBuffer === 'function') {
+    file.arrayBuffer().then((buf) => {
+      loadCsvText(decodeCsvBuffer(buf), file.name);
+    }).catch(() => {
+      const reader = new FileReader();
+      reader.onload = () => loadCsvText(String(reader.result || ''), file.name);
+      reader.readAsText(file);
+    });
+  } else {
+    const reader = new FileReader();
+    reader.onload = () => loadCsvText(String(reader.result || ''), file.name);
+    reader.readAsText(file);
+  }
 }
 
 const dz = el('dropzone');
 const fileInput = el('csvFileInput');
 
 fileInput.addEventListener('change', (e) => {
-  const file = e.target.files && e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => loadCsvText(String(reader.result || ''), file.name);
-  reader.readAsText(file);
+  handleSelectedFile(e.target.files && e.target.files[0]);
 });
 
 dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
@@ -280,11 +377,7 @@ dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
 dz.addEventListener('drop', (e) => {
   e.preventDefault();
   dz.classList.remove('dragover');
-  const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => loadCsvText(String(reader.result || ''), file.name);
-  reader.readAsText(file);
+  handleSelectedFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
 });
 
 document.querySelectorAll('[data-sample]').forEach((btn) => {
@@ -293,6 +386,13 @@ document.querySelectorAll('[data-sample]').forEach((btn) => {
     loadCsvText(SAMPLES[key], `${key}_sample.csv`);
   });
 });
+
+if (el('toggleAllRowsBtn')) {
+  el('toggleAllRowsBtn').addEventListener('click', () => {
+    state.showAllRows = !state.showAllRows;
+    runPipeline();
+  });
+}
 
 el('openManualMapperBtn').addEventListener('click', () => {
   state.useManualMapper = true;
@@ -306,6 +406,16 @@ el('closeManualMapperBtn').addEventListener('click', () => {
   runPipeline();
 });
 
+if (el('mapHeaderRow')) {
+  el('mapHeaderRow').addEventListener('change', () => {
+    const hdrIdx = parseInt(el('mapHeaderRow').value, 10) || 0;
+    if (state.parsedRows[hdrIdx]) {
+      populateManualSelects(state.parsedRows[hdrIdx]);
+    }
+    runPipeline();
+  });
+}
+
 el('mapSplitCheck').addEventListener('change', (e) => {
   const split = e.target.checked;
   el('mapSingleAmtWrap').classList.toggle('hidden', split);
@@ -314,8 +424,9 @@ el('mapSplitCheck').addEventListener('change', (e) => {
   runPipeline();
 });
 
-['mapDateCol', 'mapDescCol', 'mapAmtCol', 'mapDebitCol', 'mapCreditCol', 'mapCurrency', 'mapDmyCheck'].forEach((id) => {
-  el(id).addEventListener('change', () => runPipeline());
+['mapDateCol', 'mapDescCol', 'mapAmtCol', 'mapDebitCol', 'mapCreditCol', 'mapBalCol', 'mapCurrency', 'mapDmyCheck'].forEach((id) => {
+  const node = el(id);
+  if (node) node.addEventListener('change', () => runPipeline());
 });
 
 el('accountTypeSelect').addEventListener('change', (e) => {
@@ -353,9 +464,9 @@ el('exportTrialBtn').addEventListener('click', () => {
   const blob = new Blob([gen.content], { type: 'application/octet-stream' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  const base = state.fileName.replace(/\.csv$/i, '');
+  const base = state.fileName.replace(/\.(csv|tsv|txt)$/i, '');
   a.href = url;
-  a.download = `${base}${gen.truncated ? '_trial10' : '_converted'}.${format}`;
+  a.download = `${base}${gen.truncated ? `_trial${FREE_TRIAL_LIMIT}` : '_converted'}.${format}`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -365,25 +476,63 @@ el('exportTrialBtn').addEventListener('click', () => {
 function refreshLicenseUI() {
   const statusEl = el('licenseStatusMsg');
   const tagEl = el('licenseBadgeTag');
+  const deactBtn = el('deactivateKeyBtn');
   if (activeLicense && activeLicense.valid) {
     if (tagEl) tagEl.textContent = `Lifetime Unlocked (${activeLicense.maskedKey})`;
     if (statusEl) {
       statusEl.textContent = `Active License (${activeLicense.maskedKey}) — Unlimited conversions unlocked locally on this browser.`;
       statusEl.classList.remove('hidden');
     }
+    if (deactBtn) deactBtn.classList.remove('hidden');
+  } else {
+    if (tagEl) tagEl.textContent = 'Personal Lifetime · Up to 3 Devices';
+    if (deactBtn) deactBtn.classList.add('hidden');
+  }
+}
+
+async function silentRevalidateIfDue() {
+  if (!activeLicense || !activeLicense.valid || !LICENSE_API_URL || !navigator.onLine) return;
+  const last = Number(activeLicense.lastValidatedAt || 0);
+  if (Date.now() - last < REVALIDATE_INTERVAL_MS) return;
+  try {
+    const res = await fetch(`${LICENSE_API_URL}/validate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: activeLicense.key, instance_id: activeLicense.instanceId })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.valid) {
+      saveLicense({
+        ...activeLicense,
+        signedToken: data.signedToken || activeLicense.signedToken,
+        lastValidatedAt: Date.now()
+      });
+    } else if (res.status === 400 || res.status === 404) {
+      // License refunded or deactivated upstream
+      saveLicense(null);
+      refreshLicenseUI();
+      runPipeline();
+    }
+  } catch {
+    // Offline grace: do not lock out legitimate offline users when network is down
+  }
+}
+
+function handleCheckoutClick(checkoutUrl, tierLabel) {
+  if (checkoutUrl) {
+    window.open(checkoutUrl, '_blank', 'noopener');
+  } else {
+    const msg = el('notifyMsg');
+    msg.textContent = `${tierLabel} checkout is being connected to Creem.io now. Use the free ${FREE_TRIAL_LIMIT}-row offline converter above to verify your bank CSVs today!`;
+    msg.classList.remove('hidden');
   }
 }
 
 if (el('buyLicenseBtn')) {
-  el('buyLicenseBtn').addEventListener('click', () => {
-    if (CREEM_CHECKOUT_URL) {
-      window.open(CREEM_CHECKOUT_URL, '_blank', 'noopener');
-    } else {
-      const msg = el('notifyMsg');
-      msg.textContent = 'Checkout activation is finalizing now. Use the free 10-row offline converter above to verify your bank CSVs today!';
-      msg.classList.remove('hidden');
-    }
-  });
+  el('buyLicenseBtn').addEventListener('click', () => handleCheckoutClick(CREEM_PERSONAL_CHECKOUT_URL, 'Personal Lifetime ($29)'));
+}
+if (el('buyTeamLicenseBtn')) {
+  el('buyTeamLicenseBtn').addEventListener('click', () => handleCheckoutClick(CREEM_TEAM_CHECKOUT_URL, 'Bookkeeper Pro ($59)'));
 }
 
 if (el('activateKeyBtn')) {
@@ -406,12 +555,19 @@ if (el('activateKeyBtn')) {
       const res = await fetch(`${LICENSE_API_URL}/activate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key, instance_name: 'LedgerPort Web Browser' })
+        body: JSON.stringify({ key, instance_name: 'LedgerPort Browser' })
       });
       const data = await res.json();
       if (res.ok && data.valid) {
-        activeLicense = { valid: true, maskedKey: data.maskedKey || `${key.slice(0, 4)}••••`, instanceId: data.instanceId || '' };
-        localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(activeLicense));
+        saveLicense({
+          valid: true,
+          key,
+          maskedKey: data.maskedKey || `${key.slice(0, 4)}••••`,
+          instanceId: data.instanceId || '',
+          signedToken: data.signedToken || null,
+          lastValidatedAt: Date.now()
+        });
+        if (el('licenseKeyInput')) el('licenseKeyInput').value = '';
         refreshLicenseUI();
         runPipeline();
       } else {
@@ -423,7 +579,33 @@ if (el('activateKeyBtn')) {
   });
 }
 
+if (el('deactivateKeyBtn')) {
+  el('deactivateKeyBtn').addEventListener('click', async () => {
+    if (!activeLicense) return;
+    const statusEl = el('licenseStatusMsg');
+    if (LICENSE_API_URL && activeLicense.key && activeLicense.instanceId) {
+      statusEl.textContent = 'Releasing device slot…';
+      statusEl.classList.remove('hidden');
+      try {
+        await fetch(`${LICENSE_API_URL}/deactivate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key: activeLicense.key, instance_id: activeLicense.instanceId })
+        });
+      } catch {
+        // Still clear local state even if offline
+      }
+    }
+    saveLicense(null);
+    refreshLicenseUI();
+    statusEl.textContent = 'License deactivated on this browser. You can now activate it on another device.';
+    statusEl.classList.remove('hidden');
+    runPipeline();
+  });
+}
+
 refreshLicenseUI();
+silentRevalidateIfDue();
 
 const params = new URLSearchParams(window.location.search);
 const initSample = params.get('sample');

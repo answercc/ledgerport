@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Privacy Policy — LedgerPort (Data Not Collected)</title>
-  <meta name="description" content="LedgerPort Privacy Policy. 100% offline processing on your Mac and browser. Zero bank statements uploaded, zero analytics, zero tracking." />
+  <title>Privacy Policy — LedgerPort (Zero Bank Statement Uploads)</title>
+  <meta name="description" content="LedgerPort Privacy Policy. 100% client-side CSV to QBO/OFX conversion with zero bank statement uploads. Transparent disclosure of Creem.io payment and license verification." />
+  <link rel="canonical" href="https://answercc.github.io/ledgerport/privacy.html" />
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -15,10 +16,10 @@
         <span class="brand-mark">LP</span>
         <div>
           <div class="brand-name">LedgerPort</div>
-          <div class="brand-sub">Privacy Policy &middot; Data Not Collected</div>
+          <div class="brand-sub">Privacy Policy &middot; Zero Bank Statement Uploads</div>
         </div>
       </a>
-      <a class="btn btn-primary" style="text-decoration:none;" href="./index.html">&larr; Back to Precheck Tool</a>
+      <a class="btn btn-primary" style="text-decoration:none;" href="./index.html">&larr; Back to Converter</a>
     </div>
   </header>
 
@@ -26,31 +27,36 @@
     <article class="card" style="padding:28px 32px; line-height:1.7;">
       <div class="eyebrow">EFFECTIVE DATE: DECEMBER 30, 2026</div>
       <h1 style="margin-top:8px;">LedgerPort Privacy Policy</h1>
-      <p class="muted"><strong>Short version:</strong> LedgerPort processes all bank CSV files 100% locally on your Mac or inside your browser tab. We collect zero financial data, zero personal data, and zero usage analytics.</p>
+      <p class="muted"><strong>Short version:</strong> Your bank CSV files and generated <code>.QBO</code> / <code>.OFX</code> files are processed <strong>100% locally in your browser or Chrome Extension</strong> and never leave your device. Only optional license purchase and license-key activation requests touch external billing infrastructure.</p>
 
       <h2 style="margin-top:24px;">1. Zero Bank Statement Uploads</h2>
-      <p>Both the LedgerPort native macOS application and the LedgerPort web precheck tool run entirely client-side on your own device. When you open or drop a CSV bank statement, no transaction rows, merchant names, account numbers, balances, or generated <code>.QBO</code> / <code>.OFX</code> files are ever transmitted to our servers or any third-party server.</p>
+      <p>When you open or drag a CSV file into LedgerPort (Web Pro or Chrome Extension), all parsing, date normalization, sign inversion, and <code>.QBO</code>/<code>.OFX</code> generation executes strictly inside local browser memory. Zero transaction rows, merchant names, balances, account numbers, or filenames are ever transmitted to our servers or any third party. You can disconnect Wi-Fi after loading the page and convert files completely offline.</p>
 
-      <h2 style="margin-top:24px;">2. Apple App Store Privacy Label: Data Not Collected</h2>
+      <h2 style="margin-top:24px;">2. Payment Processing &amp; License Activation Data</h2>
+      <p>If you choose to purchase a one-time Lifetime License:</p>
       <ul>
-        <li><strong>Financial Info:</strong> Not collected.</li>
-        <li><strong>Contact Info &amp; Identifiers:</strong> Not collected.</li>
-        <li><strong>Diagnostics &amp; Usage Telemetry:</strong> Not collected. No third-party SDKs, ad networks, or crash-reporting trackers are embedded in LedgerPort.</li>
+        <li><strong>Merchant of Record (Creem.io):</strong> Checkout, billing details, email receipt, tax calculation, and license key issuance are processed directly by <strong>Creem.io</strong> under Creem's privacy policy. We do not receive or store your credit card number.</li>
+        <li><strong>License Verification API (Cloudflare Workers):</strong> When you activate, periodically validate, or deactivate a license key, your browser sends only your license key and a random browser instance ID to our Cloudflare Worker proxy, which verifies status with Creem.io. No CSV contents or financial data are ever included.</li>
       </ul>
 
-      <h2 style="margin-top:24px;">3. macOS App Sandbox &amp; StoreKit 2 Billing</h2>
-      <p>LedgerPort runs inside Apple's macOS App Sandbox and can only access CSV files you explicitly select via the Open panel or drag-and-drop, and save locations you explicitly choose via the Save panel. The optional one-time Lifetime Unlimited unlock ($19.99) is processed exclusively by Apple via StoreKit 2. We never receive your payment card or Apple Account billing details.</p>
+      <h2 style="margin-top:24px;">3. Local Browser Storage &amp; Zero Tracking</h2>
+      <p>LedgerPort embeds <strong>zero advertising pixels, zero third-party analytics SDKs, and zero cross-site tracking cookies</strong>. If you activate a license key, we store your masked key, instance ID, and verification token in local browser storage (<code>localStorage</code> or <code>chrome.storage.local</code>) solely so you remain unlocked across sessions, including while offline. Closing or refreshing the tab immediately clears any loaded CSV from memory.</p>
 
-      <h2 style="margin-top:24px;">4. Local Browser Storage</h2>
-      <p>The static web precheck page sets zero advertising cookies and zero tracking cookies. Closing or refreshing the browser tab immediately clears the CSV from browser memory.</p>
+      <h2 style="margin-top:24px;">4. Support Emails</h2>
+      <p>If you email <a href="mailto:support@ledgerport.com">support@ledgerport.com</a> for a refund or license transfer, we use your email address solely to resolve your request and never sell or share it.</p>
 
-      <h2 style="margin-top:24px;">5. Contact &amp; Support</h2>
-      <p>For questions about this Privacy Policy, visit our <a href="./support.html">Support &amp; Troubleshooting page</a>.</p>
+      <h2 style="margin-top:24px;">5. Contact &amp; Terms</h2>
+      <p>Questions about privacy? Email <a href="mailto:support@ledgerport.com">support@ledgerport.com</a> or review our <a href="./terms.html">Terms of Service &amp; Refund Policy</a>.</p>
     </article>
   </main>
 
   <footer class="footer wrap">
-    <div>LedgerPort &middot; <a href="./index.html" style="color:var(--muted);">Home</a> &middot; <a href="./support.html" style="color:var(--muted);">Support</a></div>
+    <div>
+      LedgerPort &middot;
+      <a href="./index.html" style="color:var(--muted);">Home</a> &middot;
+      <a href="./support.html" style="color:var(--muted);">Support</a> &middot;
+      <a href="./terms.html" style="color:var(--muted);">Terms &amp; Refunds</a>
+    </div>
   </footer>
 </body>
 </html>

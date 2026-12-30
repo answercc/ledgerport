@@ -250,9 +250,10 @@ export function generateQBO(precheckResult, config = {}) {
     lines.push('</STMTTRN>');
   }
 
+  const isTruncated = txs.length < precheckResult.transactions.length;
   const ledgerBalCents = Number.isInteger(config.ledgerBalanceCents)
     ? config.ledgerBalanceCents
-    : Number.isInteger(precheckResult.detectedEndingBalanceCents)
+    : !isTruncated && Number.isInteger(precheckResult.detectedEndingBalanceCents)
       ? precheckResult.detectedEndingBalanceCents
       : 0;
 

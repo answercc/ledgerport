@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Support &amp; QuickBooks Import Troubleshooting — LedgerPort</title>
-  <meta name="description" content="Self-service support and troubleshooting for LedgerPort: fixing QuickBooks OL-221, OL-222, American Express sign flips, duplicate FITIDs, supported bank templates, and Mac App Store purchase restoration." />
+  <title>Support &amp; QuickBooks Import Guide — LedgerPort</title>
+  <meta name="description" content="Self-service support and troubleshooting for LedgerPort: fixing QuickBooks OL-221/OL-222, Manual Column Mapper, European semicolon CSVs, license activation, device transfer, and refunds." />
+  <link rel="canonical" href="https://answercc.github.io/ledgerport/support.html" />
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -15,56 +16,50 @@
         <span class="brand-mark">LP</span>
         <div>
           <div class="brand-name">LedgerPort</div>
-          <div class="brand-sub">Support &amp; QuickBooks Import Troubleshooting</div>
+          <div class="brand-sub">Support &amp; Import Troubleshooting</div>
         </div>
       </a>
-      <a class="btn btn-primary" style="text-decoration:none;" href="./index.html">&larr; Open Free Precheck Tool</a>
+      <a class="btn btn-primary" style="text-decoration:none;" href="./index.html">&larr; Open Free Converter</a>
     </div>
   </header>
 
   <main class="wrap" style="max-width:860px; padding-top:32px; padding-bottom:48px;">
     <section class="card" style="padding:28px 32px; line-height:1.68;">
       <div class="eyebrow">SELF-SERVICE KNOWLEDGE BASE</div>
-      <h1 style="margin-top:8px;">LedgerPort Support &amp; QuickBooks Import FAQ</h1>
-      <p class="muted">Everything needed to verify your bank CSV, import cleanly into QuickBooks Desktop / QuickBooks Online / Quicken / Xero, or restore your Mac App Store license.</p>
+      <h1 style="margin-top:8px;">LedgerPort Support &amp; Import Guide</h1>
+      <p class="muted">Everything needed to convert bank CSVs cleanly for QuickBooks&reg; Desktop, QuickBooks&reg; Online, Quicken, or Xero — plus self-serve license transfer and refund instructions.</p>
 
-      <h2 style="margin-top:24px;">1. Which Bank &amp; Processor CSV Formats Are Supported?</h2>
-      <p>LedgerPort enforces a strict fail-closed whitelist of <strong>9 verified North American templates</strong> so you never generate broken QBO files:</p>
+      <h2 style="margin-top:24px;">1. Supported Banks &amp; Universal Manual Column Mapper</h2>
+      <p>LedgerPort auto-detects <strong>9 common North American templates</strong> (Chase Checking &amp; Credit, Bank of America Checking &amp; Credit, Wells Fargo headerless 5-column, Capital One split Debit/Credit, American Express auto sign-flip, PayPal Activity, and Stripe Balance).</p>
+      <p><strong>Using another bank or regional CSV (UK, EU, Canada, Australia)?</strong> Click <strong>Map Columns Manually</strong> to select your Header Row (skipping preamble rows), Date, Description, Single Amount or Split Debit/Credit, optional Running Balance column, <code>DD/MM/YYYY</code> date order, and ISO currency (<code>USD</code>, <code>CAD</code>, <code>GBP</code>, <code>AUD</code>, <code>EUR</code>). Semicolon (<code>;</code>) delimiters, European decimal commas (<code>1.234,56</code>), and UTF-16/Windows-1252 exports are detected automatically.</p>
+
+      <h2 style="margin-top:24px;">2. Importing .QBO and .OFX Files Into Accounting Software</h2>
       <ul>
-        <li><strong>Chase Checking / Savings</strong> (<code>Details, Posting Date, Description, Amount...</code> — <code>INTU.BID 10898</code>)</li>
-        <li><strong>Chase Credit Card</strong> (<code>Transaction Date, Post Date, Description, Category, Type, Amount, Memo</code>)</li>
-        <li><strong>Bank of America Checking / Savings</strong> (auto-skips top summary preamble rows &amp; "Beginning balance" row — <code>INTU.BID 2430</code>)</li>
-        <li><strong>Bank of America Credit Card</strong> (<code>Posted Date, Reference Number, Payee, Address, Amount</code>)</li>
-        <li><strong>Wells Fargo Checking / Credit</strong> (headerless 5-column bare CSV <code>Date, Amount, *, Check, Description</code> — <code>INTU.BID 3000</code>)</li>
-        <li><strong>Capital One Credit Card</strong> (split <code>Debit</code> &amp; <code>Credit</code> columns — <code>INTU.BID 10095</code>)</li>
-        <li><strong>American Express (Amex)</strong> (auto sign flip enabled — <code>INTU.BID 3101</code>)</li>
-        <li><strong>PayPal Activity CSV</strong> (auto-skips non-Completed rows, supports Net/Gross toggle &amp; native Transaction ID)</li>
-        <li><strong>Stripe Balance Transactions CSV</strong> (parses UTC timestamps, supports Net/Gross toggle &amp; native <code>txn_</code> ID)</li>
+        <li><strong>QuickBooks&reg; Desktop (Windows / Mac):</strong> Go to <em>File &rarr; Utilities &rarr; Import &rarr; Web Connect Files</em>, pick your <code>.qbo</code> file, and link it to the matching Checking, Savings, or Credit Card register. Confirm the <strong>Account</strong> dropdown (Checking vs Credit Card) matches your register before exporting.</li>
+        <li><strong>QuickBooks&reg; Online:</strong> Go to <em>Transactions &rarr; Bank transactions &rarr; Link account dropdown &rarr; Upload from file</em> and select your <code>.qbo</code> file. <em>Note:</em> Foreign-currency imports require Multicurrency enabled in your QuickBooks Online settings.</li>
+        <li><strong>Quicken / Xero / GnuCash:</strong> Switch the <strong>Format</strong> dropdown to <code>.OFX (Standard 1.02)</code> before downloading.</li>
+        <li><strong>Trial File Balance Note:</strong> Free 20-row trial exports intentionally set ending balance to <code>0.00</code> so a truncated sample never conflicts with your full statement reconciliation. Full unlocked exports automatically include your extracted ending balance when present.</li>
       </ul>
 
-      <h2 style="margin-top:24px;">2. How Do I Import the Generated .QBO File Into QuickBooks?</h2>
+      <h2 style="margin-top:24px;">3. Preventing QuickBooks Error OL-222 &amp; OL-221</h2>
+      <p>LedgerPort runs a strict Pre-Export Validator before every download: raw ampersands (<code>&amp;</code>) and angle brackets are SGML-escaped, control characters are cleaned, <code>&lt;NAME&gt;</code> is clamped to &le;32 chars, 14-digit noon timestamps (<code>YYYYMMDD120000</code>) and Windows <code>CRLF</code> line endings are written, and Credit Card statements use <code>&lt;CREDITCARDMSGSRSV1&gt;</code> with valid <code>INTU.BID</code> codes.</p>
+
+      <h2 style="margin-top:24px;">4. License Key Activation, Device Transfer &amp; Refunds</h2>
       <ul>
-        <li><strong>QuickBooks Online (QBO):</strong> Go to <em>Transactions &rarr; Bank transactions &rarr; Link account dropdown &rarr; Upload from file</em>, select your <code>.qbo</code> file, and pick the matching Bank or Credit Card account.</li>
-        <li><strong>QuickBooks Desktop (Mac / Windows):</strong> Go to <em>File &rarr; Utilities &rarr; Import &rarr; Web Connect Files</em> and select your <code>.qbo</code> file.</li>
-        <li><strong>Quicken / Xero:</strong> Switch the Format selector in LedgerPort from <code>.QBO</code> to <code>.OFX</code> before exporting.</li>
+        <li><strong>Activate:</strong> Paste the license key from your Creem.io receipt email into the <em>Activate Key</em> box on the homepage (or inside the Chrome Extension) and click <strong>Activate Key</strong>.</li>
+        <li><strong>Move to a new computer or browser:</strong> Click <strong>Deactivate This Browser</strong> inside the license panel to free up an activation slot (Personal includes 3 slots; Bookkeeper Pro includes 5 slots), then activate on your new device.</li>
+        <li><strong>Lost Key or 14-Day Refund:</strong> Check your Creem.io purchase receipt email, or email <a href="mailto:support@ledgerport.com">support@ledgerport.com</a> with your order email/ID. Full details in our <a href="./terms.html">Terms of Service &amp; Refund Policy</a>.</li>
       </ul>
-
-      <h2 style="margin-top:24px;">3. Fixing QuickBooks Error OL-222 &amp; OL-221</h2>
-      <p>LedgerPort automatically eliminates both error codes before saving: all ampersands (<code>&amp;</code>) and angle brackets are SGML-escaped, non-ASCII characters are stripped, <code>NAME</code> is clamped to &le;32 chars, strict Windows <code>CRLF</code> line endings are written, and credit cards are placed inside <code>&lt;CREDITCARDMSGSRSV1&gt;</code> with valid <code>INTU.BID</code> values.</p>
-
-      <h2 style="margin-top:24px;">4. Why Did My CSV Get Rejected as "Unsupported"?</h2>
-      <p>If your bank changed its CSV column names or you exported a PDF/Excel-reformatted file, LedgerPort intentionally refuses it upfront ("Precheck before you buy"). Download the raw, unedited CSV directly from your bank's web portal (avoid opening and re-saving in Excel, which alters date formats and strips leading zeros).</p>
-
-      <h2 style="margin-top:24px;">5. Restoring Your Lifetime License &amp; Apple Refunds</h2>
-      <ul>
-        <li><strong>Restore on a new Mac:</strong> Sign into the Mac App Store with the same Apple Account, open LedgerPort, and click <strong>Restore Purchases</strong> in the bottom bar (or File menu).</li>
-        <li><strong>Billing &amp; Refunds:</strong> All purchases are billed directly by Apple. To request a refund from Apple, visit <a href="https://reportaproblem.apple.com/" target="_blank" rel="noopener">reportaproblem.apple.com</a>.</li>
-      </ul>
-    </article>
+    </section>
   </main>
 
   <footer class="footer wrap">
-    <div>LedgerPort &middot; <a href="./index.html" style="color:var(--muted);">Home</a> &middot; <a href="./privacy.html" style="color:var(--muted);">Privacy Policy</a></div>
+    <div>
+      LedgerPort &middot;
+      <a href="./index.html" style="color:var(--muted);">Home</a> &middot;
+      <a href="./terms.html" style="color:var(--muted);">Terms &amp; Refunds</a> &middot;
+      <a href="./privacy.html" style="color:var(--muted);">Privacy Policy</a>
+    </div>
   </footer>
 </body>
 </html>
