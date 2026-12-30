@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support &amp; QuickBooks Import Troubleshooting — LedgerPort</title>
+  <meta name="description" content="Self-service support and troubleshooting for LedgerPort: fixing QuickBooks OL-221, OL-222, American Express sign flips, duplicate FITIDs, supported bank templates, and Mac App Store purchase restoration." />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./index.html" style="text-decoration:none; color:inherit;">
+        <span class="brand-mark">LP</span>
+        <div>
+          <div class="brand-name">LedgerPort</div>
+          <div class="brand-sub">Support &amp; QuickBooks Import Troubleshooting</div>
+        </div>
+      </a>
+      <a class="btn btn-primary" style="text-decoration:none;" href="./index.html">&larr; Open Free Precheck Tool</a>
+    </div>
+  </header>
+
+  <main class="wrap" style="max-width:860px; padding-top:32px; padding-bottom:48px;">
+    <section class="card" style="padding:28px 32px; line-height:1.68;">
+      <div class="eyebrow">SELF-SERVICE KNOWLEDGE BASE</div>
+      <h1 style="margin-top:8px;">LedgerPort Support &amp; QuickBooks Import FAQ</h1>
+      <p class="muted">Everything needed to verify your bank CSV, import cleanly into QuickBooks Desktop / QuickBooks Online / Quicken / Xero, or restore your Mac App Store license.</p>
+
+      <h2 style="margin-top:24px;">1. Which Bank &amp; Processor CSV Formats Are Supported?</h2>
+      <p>LedgerPort enforces a strict fail-closed whitelist of <strong>9 verified North American templates</strong> so you never generate broken QBO files:</p>
+      <ul>
+        <li><strong>Chase Checking / Savings</strong> (<code>Details, Posting Date, Description, Amount...</code> — <code>INTU.BID 10898</code>)</li>
+        <li><strong>Chase Credit Card</strong> (<code>Transaction Date, Post Date, Description, Category, Type, Amount, Memo</code>)</li>
+        <li><strong>Bank of America Checking / Savings</strong> (auto-skips top summary preamble rows &amp; "Beginning balance" row — <code>INTU.BID 2430</code>)</li>
+        <li><strong>Bank of America Credit Card</strong> (<code>Posted Date, Reference Number, Payee, Address, Amount</code>)</li>
+        <li><strong>Wells Fargo Checking / Credit</strong> (headerless 5-column bare CSV <code>Date, Amount, *, Check, Description</code> — <code>INTU.BID 3000</code>)</li>
+        <li><strong>Capital One Credit Card</strong> (split <code>Debit</code> &amp; <code>Credit</code> columns — <code>INTU.BID 10095</code>)</li>
+        <li><strong>American Express (Amex)</strong> (auto sign flip enabled — <code>INTU.BID 3101</code>)</li>
+        <li><strong>PayPal Activity CSV</strong> (auto-skips non-Completed rows, supports Net/Gross toggle &amp; native Transaction ID)</li>
+        <li><strong>Stripe Balance Transactions CSV</strong> (parses UTC timestamps, supports Net/Gross toggle &amp; native <code>txn_</code> ID)</li>
+      </ul>
+
+      <h2 style="margin-top:24px;">2. How Do I Import the Generated .QBO File Into QuickBooks?</h2>
+      <ul>
+        <li><strong>QuickBooks Online (QBO):</strong> Go to <em>Transactions &rarr; Bank transactions &rarr; Link account dropdown &rarr; Upload from file</em>, select your <code>.qbo</code> file, and pick the matching Bank or Credit Card account.</li>
+        <li><strong>QuickBooks Desktop (Mac / Windows):</strong> Go to <em>File &rarr; Utilities &rarr; Import &rarr; Web Connect Files</em> and select your <code>.qbo</code> file.</li>
+        <li><strong>Quicken / Xero:</strong> Switch the Format selector in LedgerPort from <code>.QBO</code> to <code>.OFX</code> before exporting.</li>
+      </ul>
+
+      <h2 style="margin-top:24px;">3. Fixing QuickBooks Error OL-222 &amp; OL-221</h2>
+      <p>LedgerPort automatically eliminates both error codes before saving: all ampersands (<code>&amp;</code>) and angle brackets are SGML-escaped, non-ASCII characters are stripped, <code>NAME</code> is clamped to &le;32 chars, strict Windows <code>CRLF</code> line endings are written, and credit cards are placed inside <code>&lt;CREDITCARDMSGSRSV1&gt;</code> with valid <code>INTU.BID</code> values.</p>
+
+      <h2 style="margin-top:24px;">4. Why Did My CSV Get Rejected as "Unsupported"?</h2>
+      <p>If your bank changed its CSV column names or you exported a PDF/Excel-reformatted file, LedgerPort intentionally refuses it upfront ("Precheck before you buy"). Download the raw, unedited CSV directly from your bank's web portal (avoid opening and re-saving in Excel, which alters date formats and strips leading zeros).</p>
+
+      <h2 style="margin-top:24px;">5. Restoring Your Lifetime License &amp; Apple Refunds</h2>
+      <ul>
+        <li><strong>Restore on a new Mac:</strong> Sign into the Mac App Store with the same Apple Account, open LedgerPort, and click <strong>Restore Purchases</strong> in the bottom bar (or File menu).</li>
+        <li><strong>Billing &amp; Refunds:</strong> All purchases are billed directly by Apple. To request a refund from Apple, visit <a href="https://reportaproblem.apple.com/" target="_blank" rel="noopener">reportaproblem.apple.com</a>.</li>
+      </ul>
+    </article>
+  </main>
+
+  <footer class="footer wrap">
+    <div>LedgerPort &middot; <a href="./index.html" style="color:var(--muted);">Home</a> &middot; <a href="./privacy.html" style="color:var(--muted);">Privacy Policy</a></div>
+  </footer>
+</body>
+</html>

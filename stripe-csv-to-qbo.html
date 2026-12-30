@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stripe Balance CSV to QBO Converter for Mac (UTC Dates &amp; Native IDs) — LedgerPort</title>
+  <meta name="description" content="Convert Stripe Balance Transactions CSV exports to QuickBooks .QBO and .OFX offline on Mac. Parses UTC timestamps, toggles Net vs Gross, and uses native Stripe txn_ IDs." />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./index.html" style="text-decoration:none; color:inherit;">
+        <span class="brand-mark">LP</span>
+        <div>
+          <div class="brand-name">LedgerPort</div>
+          <div class="brand-sub">Stripe CSV &rarr; QuickBooks .QBO / .OFX</div>
+        </div>
+      </a>
+      <div class="pill-offline"><span class="dot"></span> 100% Local &middot; 0 Bytes Uploaded</div>
+    </div>
+  </header>
+
+  <main class="wrap" style="max-width:860px; padding-top:32px; padding-bottom:48px;">
+    <article class="card" style="padding:28px 32px; line-height:1.7;">
+      <div class="eyebrow">VERIFIED BANK TEMPLATE &middot; INTU.BID 3000</div>
+      <h1 style="margin-top:8px;">Stripe Balance CSV to QBO Converter for Mac (UTC Dates &amp; Native IDs)</h1>
+      <p class="lead" style="margin:12px 0 20px;">Convert Stripe Balance Transactions CSV exports to QuickBooks .QBO and .OFX offline on Mac. Parses UTC timestamps, toggles Net vs Gross, and uses native Stripe txn_ IDs.</p>
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:24px;">
+        <a class="btn btn-primary" style="text-decoration:none;" href="./index.html?sample=chase_credit#converter">Test Your Stripe CSV Free (Zero Upload) &rarr;</a>
+        <a class="btn btn-accent" style="text-decoration:none;" href="./index.html#mac-app">Mac App — $19.99 One-Time Lifetime</a>
+      </div>
+
+      <h2>Why Standard Stripe CSV Conversions Fail in QuickBooks</h2>
+      <p>Stripe exports UTC timestamps (&#x27;2026-12-18 14:20:00&#x27;) alongside separate amount, fee, and net columns. LedgerPort extracts strict YYYYMMDD posting dates, lets you choose Net or Gross, and locks each entry to Stripe&#x27;s native &#x27;txn_&#x27; ID so overlapping exports never duplicate.</p>
+
+      <h2 style="margin-top:22px;">Technical Specification Mapped by LedgerPort</h2>
+      <ul>
+        <li><strong>Verified Institution ID:</strong> <code>&lt;INTU.BID&gt;3000</code></li>
+        <li><strong>OFX 1.02 Container Routing:</strong> <code>BANKMSGSRSV1</code></li>
+        <li><strong>Expected CSV Columns:</strong> <code>id, created (UTC), amount, fee, net, currency, reporting_category, description</code></li>
+        <li><strong>Zero-Duplication Guarantee:</strong> Deterministic &le;32-char SHA-256 or native <code>&lt;FITID&gt;</code></li>
+        <li><strong>Zero Penny Drift:</strong> Exact integer-cent arithmetic across unlimited annual rows</li>
+      </ul>
+
+      <h2 style="margin-top:22px;">Why Pay $19.99 Once Instead of $199/Year?</h2>
+      <p class="muted">ProperSoft charges $199.99/year and web converters charge $15–$20/month while uploading your private Stripe statements to remote servers. LedgerPort runs 100% offline inside macOS App Sandbox with a free unlimited precheck + 10-row trial export.</p>
+    </article>
+  </main>
+
+  <footer class="footer wrap">
+    <div>
+      <a href="./index.html" style="color:var(--muted);">LedgerPort Home</a> &middot;
+      <a href="./support.html" style="color:var(--muted);">Support &amp; FAQ</a> &middot;
+      <a href="./privacy.html" style="color:var(--muted);">Privacy Policy</a>
+    </div>
+  </footer>
+</body>
+</html>

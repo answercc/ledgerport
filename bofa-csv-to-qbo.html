@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bank of America CSV to QBO Converter for Mac (Auto-Skips Preamble) — LedgerPort</title>
+  <meta name="description" content="Convert Bank of America Checking, Savings, and Credit Card CSVs to QuickBooks .QBO &amp; .OFX offline. Automatically skips top summary preamble rows and parses ($100.00) debits." />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./index.html" style="text-decoration:none; color:inherit;">
+        <span class="brand-mark">LP</span>
+        <div>
+          <div class="brand-name">LedgerPort</div>
+          <div class="brand-sub">Bank of America CSV &rarr; QuickBooks .QBO / .OFX</div>
+        </div>
+      </a>
+      <div class="pill-offline"><span class="dot"></span> 100% Local &middot; 0 Bytes Uploaded</div>
+    </div>
+  </header>
+
+  <main class="wrap" style="max-width:860px; padding-top:32px; padding-bottom:48px;">
+    <article class="card" style="padding:28px 32px; line-height:1.7;">
+      <div class="eyebrow">VERIFIED BANK TEMPLATE &middot; INTU.BID 2430</div>
+      <h1 style="margin-top:8px;">Bank of America CSV to QBO Converter for Mac (Auto-Skips Preamble)</h1>
+      <p class="lead" style="margin:12px 0 20px;">Convert Bank of America Checking, Savings, and Credit Card CSVs to QuickBooks .QBO &amp; .OFX offline. Automatically skips top summary preamble rows and parses ($100.00) debits.</p>
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:24px;">
+        <a class="btn btn-primary" style="text-decoration:none;" href="./index.html?sample=bofa_checking#converter">Test Your Bank of America CSV Free (Zero Upload) &rarr;</a>
+        <a class="btn btn-accent" style="text-decoration:none;" href="./index.html#mac-app">Mac App — $19.99 One-Time Lifetime</a>
+      </div>
+
+      <h2>Why Standard Bank of America CSV Conversions Fail in QuickBooks</h2>
+      <p>Bank of America checking exports prepend 4–6 summary rows (&#x27;Beginning balance as of...&#x27;, &#x27;Total credits&#x27;, &#x27;Total debits&#x27;) above the actual CSV header, plus an empty-amount Beginning balance row and parentheses negatives like ($100.00). LedgerPort detects and skips those rows automatically with an audit log.</p>
+
+      <h2 style="margin-top:22px;">Technical Specification Mapped by LedgerPort</h2>
+      <ul>
+        <li><strong>Verified Institution ID:</strong> <code>&lt;INTU.BID&gt;2430</code></li>
+        <li><strong>OFX 1.02 Container Routing:</strong> <code>BANKMSGSRSV1 (Checking/Savings) &amp; CREDITCARDMSGSRSV1 (Credit Card)</code></li>
+        <li><strong>Expected CSV Columns:</strong> <code>Checking: Date, Description, Amount, Running Bal. (after preamble) | Credit Card: Posted Date, Reference Number, Payee, Address, Amount</code></li>
+        <li><strong>Zero-Duplication Guarantee:</strong> Deterministic &le;32-char SHA-256 or native <code>&lt;FITID&gt;</code></li>
+        <li><strong>Zero Penny Drift:</strong> Exact integer-cent arithmetic across unlimited annual rows</li>
+      </ul>
+
+      <h2 style="margin-top:22px;">Why Pay $19.99 Once Instead of $199/Year?</h2>
+      <p class="muted">ProperSoft charges $199.99/year and web converters charge $15–$20/month while uploading your private Bank of America statements to remote servers. LedgerPort runs 100% offline inside macOS App Sandbox with a free unlimited precheck + 10-row trial export.</p>
+    </article>
+  </main>
+
+  <footer class="footer wrap">
+    <div>
+      <a href="./index.html" style="color:var(--muted);">LedgerPort Home</a> &middot;
+      <a href="./support.html" style="color:var(--muted);">Support &amp; FAQ</a> &middot;
+      <a href="./privacy.html" style="color:var(--muted);">Privacy Policy</a>
+    </div>
+  </footer>
+</body>
+</html>
